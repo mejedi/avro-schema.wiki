@@ -56,3 +56,13 @@ Example. `{Foo=42,Bar='Hello',Junk={1,2,3,4,5,6,7}}` encodes as:
 ```
 
 Implementation detail: a *Type* takes 1 byte while a *Value* takes 8 and requires 8 byte alignment. To save memory, *Type*-s and *Value*-s are stored separately in 2 parallel arrays.
+
+## Post Processing
+
+Post processing consumes the same inflated MsgPack representation as produced during preprocessing, with a few differences:
+
+  * Arrays/Maps may have invalid `xoff`.
+  * 3 additional pseudo-types are recognised: `CString` (18), `CBin` (19) and `Copy` (20).
+  * `CString`/`CBin` are like `String`/`Bin` but refers to the second buffer (installed by transformation program; stores constants).
+  * `Copy` inserts a blob verbatim into the output buffer.
+  * If `String`/`Bin`/`CString`/`CBin` or `Copy` has `xoff == 0xffffffff` the *pointer* to the data is in the next item (of unspecified type)!
