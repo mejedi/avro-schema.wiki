@@ -172,7 +172,7 @@ DECLFUNC    1,	$1
   MOVE        $0,	$0+3
 ```
 
-`OBJFOREACH` iterates over a `Map`. `STRSWITCH` executes one branch based on the key value. A branch remembers the position in a variable (`X` position in `$12`/ `Y` position in `$13`). In this particular example, the value is copied to the output immediately, but that's not always possible (see **IL example #2**).
+`OBJFOREACH` iterates over a `Map`. `STRSWITCH` executes one branch based on the current key. A branch remembers the position in a variable (`X` position in `$12`/ `Y` position in `$13`). In this particular example, the value is copied to the output immediately, but that's not always possible (see **IL example #2**).
 
 Technically, a `Map` could have duplicate keys, hence the `ISNOTSET` check. After a `Map` was parsed, we have `ISSET` check to ensure that every mandatory field was present. `ISSET`/`ISSETLABEL` is a single operation split in two `Opcode`-s (`Opcode` doesn't have enough space to encode the parameters).
 ```
