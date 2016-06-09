@@ -184,6 +184,10 @@ Basically, it says that `$12` must have a value. Field name (`"X"`) and parent e
 A variable yet to receive a value stores `0`, hence `ISSET`/`ISNOTSET` simply compares a value with `0`. It works because record fields never appear in position #0 (because of the leading `Map` element).
 
 ### IL Example #2
+
+Assume data points (`Points`) are collected at regular `Interval`-s and stored as `Measurements`.
+The default `Interval` is `1.0` and may be omitted.
+
 ```json
 {
     "type": "record",
@@ -194,6 +198,8 @@ A variable yet to receive a value stores `0`, hence `ISSET`/`ISNOTSET` simply co
     ]
 }
 ```
+
+Measurements' `flatten`:
 
 ```
 DECLFUNC    1,	$1
@@ -233,3 +239,7 @@ DECLFUNC    1,	$1
   ENDVAR      $14
   ENDVAR      $13
 ```
+
+Note that `Interval` is optional, hence no `ISSET` check. The function stores the default value (`1.0`) initially. If `Interval` key was passed, the value is updated. That's slightly faster than checking if the variable was set after parsing a `Map` and writing the default value conditionally.
+
+Also note how an `Array` is handled.
