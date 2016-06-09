@@ -104,14 +104,14 @@ IL closely matches execution semantics defined earlier.
 
 ### IL Example #1
 Consider `Point` schema below (a 2D point):
-```lua
+```json
 {
-    name = 'Point',
-    type = 'record',
-    fields = { 
-        { name = 'X', type = 'double' },
-        { name = 'Y', type = 'double' }
-    }
+    "name": "Point",
+    "type": "record",
+    "fields": [
+        { "name": "X", "type": "double" },
+        { "name": "Y", "type": "double" }
+    ]
 }
 ```
 
@@ -172,7 +172,7 @@ DECLFUNC    1,	$1
   MOVE        $0,	$0+3
 ```
 
-`OBJFOREACH` iterates over the map. `STRSWITCH` executes one branch based on the key value. A branch remembers the position in a variable (`X` position in `$12`/ `Y` position in `$13`). In this particular example, the value is copied to the output immediately, but that's not always possible (see **IL example #2**).
+`OBJFOREACH` iterates over a `Map`. `STRSWITCH` executes one branch based on the key value. A branch remembers the position in a variable (`X` position in `$12`/ `Y` position in `$13`). In this particular example, the value is copied to the output immediately, but that's not always possible (see **IL example #2**).
 
 Technically, a `Map` could have duplicate keys, hence the `ISNOTSET` check. After a `Map` was parsed, we have `ISSET` check to ensure that every mandatory field was present. `ISSET`/`ISSETLABEL` is a single operation split in two `Opcode`-s (`Opcode` doesn't have enough space to encode the parameters).
 ```
@@ -181,4 +181,55 @@ Technically, a `Map` could have duplicate keys, hence the `ISNOTSET` check. Afte
 ```
 Basically, it says that `$12` must have a value. Field name (`"X"`) and parent element's position (`$1`) are for error reporting.
 
-A variable yet to receive a value stores `0`, hence `ISSET`/`ISNOTSET` simply compares a value with `0`. It works because record fields never appear in position #0 (because of the leading `Map` element). 
+A variable yet to receive a value stores `0`, hence `ISSET`/`ISNOTSET` simply compares a value with `0`. It works because record fields never appear in position #0 (because of the leading `Map` element).
+
+### IL Example #2
+```json
+{
+    "type": "record",
+    "name": "Measurements",
+    "fields": [
+        {"name": "Interval", "type": "double", "default": 1.0 },
+        {"name": "Points", "type": { "type": "array", "items": "double" } }
+    ]
+}
+```
+
+```
+DECLFUNC    1,	$1
+  BEGINVAR    $12
+  BEGINVAR    $13
+  CHECKOBUF   $0+2,	[_],	1
+  PUTARRAYC   [$0],	2
+  PUTDOUBLEC  [$0+1],	1.000000
+  ISMAP       [$1]
+  BEGINVAR    $11
+  OBJFOREACH  $11,	[$1],	0
+    ISSTR       [$11]
+    STRSWITCH   [$11]
+      SBRANCH     "Interval"
+        ISNOTSET    $12
+        MOVE        $12,	$11+1
+        ISDOUBLE    [$11+1]
+        PUTDOUBLE   [$0+1],	[$11+1]
+        MOVE        $11,	$11+2
+      SBRANCH     "Points"
+        ISNOTSET    $13
+        MOVE        $13,	$11+1
+        ISARRAY     [$11+1]
+        SKIP        $11,	[$11+1]
+  ENDVAR      $11
+  ENDVAR      $12
+  ISSET       $13,	$1
+  ISSETLABEL  "Points"
+  PUTARRAY    [$0+2],	[$13]
+  BEGINVAR    $14
+  MOVE        $0,	$0+2
+  CHECKOBUF   $0,	[$13],	1
+  OBJFOREACH  $14,	[$13],	1
+    ISDOUBLE    [$14]
+    PUTDOUBLE   [$0],	[$14]
+    MOVE        $0,	$0+1
+  ENDVAR      $14
+  ENDVAR      $13
+```
