@@ -35,7 +35,7 @@ struct Value {
   * Array/Map item stores the number of elements (`xlen`). Actual elements follow in subsequent items.
   * To skip map/array contents, add `xoff` to the current position.
 
-Example. `{Foo=42,Bar='Hello',Junk={1,2,3,4,5,6,7}}` encodes as:
+Example. `{"Foo": 42, "Bar": "Hello", "Junk": [1, 2, 3, 4, 5, 6, 7]}` encodes as:
 
 ```
 00000 MAP       3 ->00014
@@ -57,7 +57,7 @@ Example. `{Foo=42,Bar='Hello',Junk={1,2,3,4,5,6,7}}` encodes as:
 
 Note: item numbers (left column) and indentation were added for presentation only. `00000 MAP 3 ->00014` reads as ‘item #0: a `MAP`, size 3, in order to skip the contents, jump to item #14.’
 
-Implementation detail: a *Type* takes 1 byte while a *Value* takes 8 and requires 8 byte alignment. To save memory, *Type*-s and *Value*-s are stored separately in 2 parallel arrays.
+Implementation detail: a *Type* takes 1 byte while a *Value* takes 8 and requires a 8 byte alignment. To save memory, *Type*-s and *Value*-s are stored separately in 2 parallel arrays.
 
 ## Post Processing
 
