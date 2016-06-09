@@ -230,7 +230,7 @@ DECLFUNC    1,	$1
   ISSETLABEL  "Points"
   PUTARRAY    [$0+2],	[$13]
   BEGINVAR    $14
-  MOVE        $0,	$0+2
+  MOVE        $0,	$0+3
   CHECKOBUF   $0,	[$13],	1
   OBJFOREACH  $14,	[$13],	1
     ISDOUBLE    [$14]
