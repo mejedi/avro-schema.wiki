@@ -55,7 +55,7 @@ Example. `{"Foo": 42, "Bar": "Hello", "Junk": [1, 2, 3, 4, 5, 6, 7]}` encodes as
 00014
 ```
 
-Note: item numbers (left column) and indentation were added for presentation only. `00000 MAP 3 ->00014` reads as ‘item #0: a `MAP`, size 3, in order to skip the contents, jump to item #14.’
+Note: item numbers (left column) and indentation were added for presentation only. `00000 MAP 3 ->00014` reads as ‘item #0: a `Map`, size 3, in order to skip the contents, jump to item #14.’
 
 Implementation detail: a *Type* takes 1 byte while a *Value* takes 8 and requires a 8 byte alignment. To save memory, *Type*-s and *Value*-s are stored separately in 2 parallel arrays.
 
