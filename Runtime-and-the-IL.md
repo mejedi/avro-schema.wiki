@@ -98,6 +98,7 @@ Lua code is generated from *Intermediate Language* or IL.
 Schema compiler turns a declarative schema IR into a conversion program in IL. Why did we need an IL?
   * It allows to keep the compiler simple. Loose code is optimised in a separate pass over the IL.
   * In order to produce JIT-friendly code we have to understand loops. IL captures the necessary information. If not the IL it would have to be done in the compiler.
+  * IL is significantly more readable than the generated Lua code, comes in handy when debugging the compiler.
   * IL makes it possible to implement additional backends, like Terra/LLVM.
 
 IL closely matches execution semantics defined earlier.
