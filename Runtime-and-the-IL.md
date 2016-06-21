@@ -164,21 +164,18 @@ DECLFUNC    1,	$1
         ISDOUBLE    [$11+1]
         PUTDOUBLE   [$0+2],	[$11+1]
   ENDVAR      $11
-  ISSET       $12,	$1
-  ISSETLABEL  "X"
+  ISSET       $12,	$1,	"X"
   ENDVAR      $12
-  ISSET       $13,	$1
-  ISSETLABEL  "Y"
+  ISSET       $13,	$1,	"Y"
   ENDVAR      $13
   MOVE        $0,	$0+3
 ```
 
 `OBJFOREACH` iterates over a `Map`. `STRSWITCH` executes one branch based on the current key. A branch remembers the position in a variable (`X` position in `$12`/ `Y` position in `$13`). In this particular example, the value is copied to the output immediately, but that's not always possible (see **IL example #2**).
 
-Technically, a `Map` could have duplicate keys, hence the `ISNOTSET` check. After a `Map` was parsed, we have `ISSET` check to ensure that every mandatory field was present. `ISSET`/`ISSETLABEL` is a single operation split in two `Opcode`-s (`Opcode` doesn't have enough space to encode the parameters).
+Technically, a `Map` could have duplicate keys, hence the `ISNOTSET` check. After a `Map` was parsed, we have `ISSET` check to ensure that every mandatory field was present.
 ```
-  ISSET       $12,	$1
-  ISSETLABEL  "X"
+  ISSET       $12,	$1,	"X"
 ```
 Basically, it says that `$12` must have a value. Field name (`"X"`) and parent element's position (`$1`) are for error reporting.
 
@@ -227,8 +224,7 @@ DECLFUNC    1,	$1
         SKIP        $11,	[$11+1]
   ENDVAR      $11
   ENDVAR      $12
-  ISSET       $13,	$1
-  ISSETLABEL  "Points"
+  ISSET       $13,	$1,	"Points"
   PUTARRAY    [$0+2],	[$13]
   BEGINVAR    $14
   MOVE        $0,	$0+3
