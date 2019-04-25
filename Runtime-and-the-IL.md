@@ -18,7 +18,7 @@ MsgPack is challenging because of the variable length encoding. For instance, an
   * Type is either `Nil` (1), `False` (2), `True` (3), `Long` (4), `Float` (6), `Double` (7), `String` (8), `Bin` (9), `Array` (11) or `Map` (12).
   * Value definition:
 
-    ```C
+```C
 struct Value {
     union {
         int64_t        ival;
